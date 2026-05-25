@@ -1,8 +1,7 @@
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.spotless)
-
-    alias(libs.plugins.kotlin.serialization)
+    id("mihon.library")
+    kotlin("android")
+    kotlin("plugin.serialization")
 }
 
 android {
@@ -23,24 +22,24 @@ dependencies {
 
     api(libs.logcat)
 
-    api(libs.rxJava)
+    api(libs.rxjava)
 
     api(libs.okhttp.core)
     api(libs.okhttp.logging)
     api(libs.okhttp.brotli)
-    api(libs.okhttp.dnsOverHttps)
+    api(libs.okhttp.dnsoverhttps)
     api(libs.okio)
 
     implementation(libs.image.decoder)
 
     implementation(libs.unifile)
-    implementation(libs.archive)
+    implementation(libs.libarchive)
 
-    api(libs.kotlinx.coroutines.core)
-    api(libs.kotlinx.serialization.json)
-    api(libs.kotlinx.serialization.jsonOkio)
+    api(kotlinx.coroutines.core)
+    api(kotlinx.serialization.json)
+    api(kotlinx.serialization.json.okio)
 
-    api(libs.androidx.preference)
+    api(libs.preferencektx)
 
     implementation(libs.jsoup)
 
@@ -48,8 +47,7 @@ dependencies {
     implementation(libs.natural.comparator)
 
     // JavaScript engine
-    implementation(libs.quickJs)
+    implementation(libs.bundles.js.engine)
 
     testImplementation(libs.bundles.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
 }

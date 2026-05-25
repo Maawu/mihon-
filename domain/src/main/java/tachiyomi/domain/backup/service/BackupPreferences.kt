@@ -4,13 +4,10 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 
 class BackupPreferences(
-    preferenceStore: PreferenceStore,
+    private val preferenceStore: PreferenceStore,
 ) {
 
-    val backupInterval: Preference<Int> = preferenceStore.getInt("backup_interval", 12)
+    fun backupInterval() = preferenceStore.getInt("backup_interval", 12)
 
-    val lastAutoBackupTimestamp: Preference<Long> = preferenceStore.getLong(
-        Preference.appStateKey("last_auto_backup_timestamp"),
-        0L,
-    )
+    fun lastAutoBackupTimestamp() = preferenceStore.getLong(Preference.appStateKey("last_auto_backup_timestamp"), 0L)
 }

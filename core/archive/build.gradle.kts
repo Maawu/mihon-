@@ -1,8 +1,7 @@
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.spotless)
-
-    alias(libs.plugins.kotlin.serialization)
+    id("mihon.library")
+    kotlin("android")
+    kotlin("plugin.serialization")
 }
 
 android {
@@ -11,6 +10,6 @@ android {
 
 dependencies {
     implementation(libs.jsoup)
-    implementation(libs.archive)
+    implementation(libs.libarchive)
     implementation(libs.unifile)
 }

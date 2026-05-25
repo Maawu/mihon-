@@ -1,28 +1,22 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
-    alias(mihonx.plugins.kotlin.multiplatform)
-    alias(mihonx.plugins.spotless)
+    id("mihon.library")
+    kotlin("multiplatform")
 }
 
 kotlin {
-    android {
-        namespace = "tachiyomi.source.local"
-
-        // TODO(antsy): Remove when https://youtrack.jetbrains.com/issue/KT-83319 is resolved
-        withHostTest { }
-    }
-
-    @OptIn(ExperimentalKotlinGradlePluginApi::class)
-    dependencies {
-        implementation(projects.sourceApi)
-        api(projects.i18n)
-
-        implementation(libs.unifile)
-    }
-
+    androidTarget()
     sourceSets {
-        androidMain {
+        val commonMain by getting {
+            dependencies {
+                implementation(projects.sourceApi)
+                api(projects.i18n)
+
+                implementation(libs.unifile)
+            }
+        }
+        val androidMain by getting {
             dependencies {
                 implementation(projects.core.archive)
                 implementation(projects.core.common)
@@ -31,7 +25,7 @@ kotlin {
                 // Move ChapterRecognition to separate module?
                 implementation(projects.domain)
 
-                implementation(libs.bundles.serialization)
+                implementation(kotlinx.bundles.serialization)
             }
         }
     }
@@ -42,5 +36,14 @@ kotlin {
             "-Xexpect-actual-classes",
             "-opt-in=kotlinx.serialization.ExperimentalSerializationApi",
         )
+    }
+}
+
+android {
+    namespace = "tachiyomi.source.local"
+
+    defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles("consumer-rules.pro")
     }
 }

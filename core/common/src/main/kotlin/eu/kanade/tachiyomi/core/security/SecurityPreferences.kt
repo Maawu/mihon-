@@ -7,25 +7,22 @@ import tachiyomi.core.common.preference.getEnum
 import tachiyomi.i18n.MR
 
 class SecurityPreferences(
-    preferenceStore: PreferenceStore,
+    private val preferenceStore: PreferenceStore,
 ) {
 
-    val useAuthenticator: Preference<Boolean> = preferenceStore.getBoolean("use_biometric_lock", false)
+    fun useAuthenticator() = preferenceStore.getBoolean("use_biometric_lock", false)
 
-    val lockAppAfter: Preference<Int> = preferenceStore.getInt("lock_app_after", 0)
+    fun lockAppAfter() = preferenceStore.getInt("lock_app_after", 0)
 
-    val secureScreen: Preference<SecureScreenMode> = preferenceStore.getEnum(
-        "secure_screen_v2",
-        SecureScreenMode.INCOGNITO,
-    )
+    fun secureScreen() = preferenceStore.getEnum("secure_screen_v2", SecureScreenMode.INCOGNITO)
 
-    val hideNotificationContent: Preference<Boolean> = preferenceStore.getBoolean("hide_notification_content", false)
+    fun hideNotificationContent() = preferenceStore.getBoolean("hide_notification_content", false)
 
     /**
      * For app lock. Will be set when there is a pending timed lock.
-     * Otherwise, this pref should be deleted.
+     * Otherwise this pref should be deleted.
      */
-    val lastAppClosed: Preference<Long> = preferenceStore.getLong(
+    fun lastAppClosed() = preferenceStore.getLong(
         Preference.appStateKey("last_app_closed"),
         0,
     )

@@ -1,43 +1,33 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
-    alias(mihonx.plugins.kotlin.multiplatform)
-    alias(mihonx.plugins.spotless)
-
-    alias(libs.plugins.kotlin.serialization)
+    id("mihon.library")
+    kotlin("multiplatform")
+    kotlin("plugin.serialization")
 }
 
 kotlin {
-    @Suppress("UnstableApiUsage")
-    android {
-        namespace = "eu.kanade.tachiyomi.source"
-        optimization {
-            consumerKeepRules.apply {
-                publish = true
-                file("consumer-proguard.pro")
+    androidTarget()
+    sourceSets {
+        val commonMain by getting {
+            dependencies {
+                api(kotlinx.serialization.json)
+                api(libs.injekt)
+                api(libs.rxjava)
+                api(libs.jsoup)
+
+                implementation(project.dependencies.platform(compose.bom))
+                implementation(compose.runtime)
             }
         }
-
-        // TODO(antsy): Remove when https://youtrack.jetbrains.com/issue/KT-83319 is resolved
-        withHostTest { }
-    }
-
-    @OptIn(ExperimentalKotlinGradlePluginApi::class)
-    dependencies {
-        api(libs.kotlinx.serialization.json)
-        api(libs.injekt)
-        api(libs.rxJava)
-        api(libs.jsoup)
-
-        implementation(platform(libs.androidx.compose.bom))
-        implementation(libs.androidx.compose.runtime)
-    }
-
-    sourceSets {
-        androidMain {
+        val androidMain by getting {
             dependencies {
                 implementation(projects.core.common)
-                api(libs.androidx.preference)
+                api(libs.preferencektx)
+
+                // Workaround for https://youtrack.jetbrains.com/issue/KT-57605
+                implementation(kotlinx.coroutines.android)
+                implementation(project.dependencies.platform(kotlinx.coroutines.bom))
             }
         }
     }
@@ -45,5 +35,13 @@ kotlin {
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     compilerOptions {
         freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+}
+
+android {
+    namespace = "eu.kanade.tachiyomi.source"
+
+    defaultConfig {
+        consumerProguardFile("consumer-proguard.pro")
     }
 }

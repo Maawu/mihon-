@@ -1,12 +1,11 @@
 package eu.kanade.tachiyomi.core.security
 
-import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 
 class PrivacyPreferences(
-    preferenceStore: PreferenceStore,
+    private val preferenceStore: PreferenceStore,
 ) {
-    val crashlytics: Preference<Boolean> = preferenceStore.getBoolean("crashlytics", true)
+    fun crashlytics() = preferenceStore.getBoolean("crashlytics", true)
 
-    val analytics: Preference<Boolean> = preferenceStore.getBoolean("analytics", true)
+    fun analytics() = preferenceStore.getBoolean("analytics", true)
 }

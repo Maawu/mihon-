@@ -1,16 +1,13 @@
 package tachiyomi.data.updates
 
-import app.cash.sqldelight.async.coroutines.awaitAsList
 import kotlinx.coroutines.flow.Flow
-import tachiyomi.core.common.util.lang.toLong
-import tachiyomi.data.Database
-import tachiyomi.data.subscribeToList
+import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.domain.updates.model.UpdatesWithRelations
 import tachiyomi.domain.updates.repository.UpdatesRepository
 
 class UpdatesRepositoryImpl(
-    private val database: Database,
+    private val databaseHandler: DatabaseHandler,
 ) : UpdatesRepository {
 
     override suspend fun awaitWithRead(
@@ -18,35 +15,20 @@ class UpdatesRepositoryImpl(
         after: Long,
         limit: Long,
     ): List<UpdatesWithRelations> {
-        return database.updatesViewQueries
-            .getUpdatesByReadStatus(
+        return databaseHandler.awaitList {
+            updatesViewQueries.getUpdatesByReadStatus(
                 read = read,
                 after = after,
                 limit = limit,
                 mapper = ::mapUpdatesWithRelations,
             )
-            .awaitAsList()
+        }
     }
 
-    override fun subscribeAll(
-        after: Long,
-        limit: Long,
-        unread: Boolean?,
-        started: Boolean?,
-        bookmarked: Boolean?,
-        hideExcludedScanlators: Boolean,
-    ): Flow<List<UpdatesWithRelations>> {
-        return database.updatesViewQueries
-            .getRecentUpdatesWithFilters(
-                after = after,
-                limit = limit,
-                read = unread?.let { !it },
-                started = started?.toLong(),
-                bookmarked = bookmarked,
-                hideExcludedScanlators = hideExcludedScanlators.toLong(),
-                mapper = ::mapUpdatesWithRelations,
-            )
-            .subscribeToList()
+    override fun subscribeAll(after: Long, limit: Long): Flow<List<UpdatesWithRelations>> {
+        return databaseHandler.subscribeToList {
+            updatesViewQueries.getRecentUpdates(after, limit, ::mapUpdatesWithRelations)
+        }
     }
 
     override fun subscribeWithRead(
@@ -54,24 +36,22 @@ class UpdatesRepositoryImpl(
         after: Long,
         limit: Long,
     ): Flow<List<UpdatesWithRelations>> {
-        return database.updatesViewQueries
-            .getUpdatesByReadStatus(
+        return databaseHandler.subscribeToList {
+            updatesViewQueries.getUpdatesByReadStatus(
                 read = read,
                 after = after,
                 limit = limit,
                 mapper = ::mapUpdatesWithRelations,
             )
-            .subscribeToList()
+        }
     }
 
-    @Suppress("UNUSED_PARAMETER")
     private fun mapUpdatesWithRelations(
         mangaId: Long,
         mangaTitle: String,
         chapterId: Long,
         chapterName: String,
         scanlator: String?,
-        chapterUrl: String,
         read: Boolean,
         bookmark: Boolean,
         lastPageRead: Long,
@@ -81,14 +61,12 @@ class UpdatesRepositoryImpl(
         coverLastModified: Long,
         dateUpload: Long,
         dateFetch: Long,
-        excludedScanlator: String?,
     ): UpdatesWithRelations = UpdatesWithRelations(
         mangaId = mangaId,
         mangaTitle = mangaTitle,
         chapterId = chapterId,
         chapterName = chapterName,
         scanlator = scanlator,
-        chapterUrl = chapterUrl,
         read = read,
         bookmark = bookmark,
         lastPageRead = lastPageRead,
